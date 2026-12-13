@@ -306,6 +306,7 @@
   };
 
   window.cnSync = async () => {};
+  const schedulePush = () => {};      // kein Server in dieser Version
 
   window.localReady = (async () => {
     try { const d = await kvGet('db'); if (d && d.words) S = Object.assign(EMPTY(), d); } catch (e) { console.warn(e); }
