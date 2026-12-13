@@ -1,3 +1,5 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]   // kein Konsolenfenster unter Windows
+
 // Netzwerk läuft über Rust, damit WebView-Regeln (CORS, Mixed Content) beim Sync nicht stören.
 use std::time::Duration;
 use tauri::ipc::Response;
