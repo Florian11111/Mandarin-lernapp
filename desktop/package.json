@@ -1,0 +1,13 @@
+{
+  "name": "chinesisch-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "prep": "node scripts/prep.js",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chinesisch-Karten</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#222;--mute:#777;--line:#e6dfd3;--accent:#c8402d;--t1:#d33;--t2:#2a9d3f;--t3:#2b6fd6;--t4:#8a3fc9;--t5:#888}
+@media (prefers-color-scheme:dark){:root{--bg:#16140f;--card:#211e17;--ink:#f1ece2;--mute:#9a9283;--line:#383327;--accent:#ef6a55;--t1:#ff6b6b;--t2:#55d16b;--t3:#6ea8ff;--t4:#c58bff;--t5:#aaa}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{display:flex;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:17px;margin:0;margin-right:8px}
+header button,.btn{background:none;border:1px solid var(--line);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit}
+header button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{max-width:640px;margin:0 auto;padding:16px}
+.counts{display:flex;gap:14px;color:var(--mute);font-size:14px;margin-bottom:10px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;min-height:340px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.ctx{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:46px;line-height:1.35;word-break:keep-all}
+.ctx.sm{font-size:30px}.ctx-o{opacity:.32}.ctx-t{color:var(--ink)}
+.ctxbox{width:100%;border-top:1px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ctxbox .pin{font-size:20px;font-weight:500}.ctxtog{position:absolute;top:10px;right:10px;font-size:14px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}.ctxtog.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tag{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.hanzi{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:96px;line-height:1.1}
+.hanzi.long{font-size:64px}
+.pin{font-size:28px;font-weight:600}
+.pin span.t1{color:var(--t1)}.pin span.t2{color:var(--t2)}.pin span.t3{color:var(--t3)}.pin span.t4{color:var(--t4)}.pin span.t5{color:var(--t5)}
+.meaning{font-size:20px}.meaning small{display:block;color:var(--mute);font-size:14px}
+.scene{position:relative;width:100%;max-width:300px;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--line)}
+.scene img{width:100%;height:100%;object-fit:cover;display:block}
+.scene .over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:190px;color:#fff;text-shadow:0 0 30px rgba(0,0,0,.55),0 4px 14px rgba(0,0,0,.5);pointer-events:none}
+.scene .over.long{font-size:120px}
+.scene.play img{animation:img 4s ease forwards}
+.scene.play .over{animation:fade 4s ease forwards}
+@keyframes img{0%{filter:blur(14px) brightness(.6);transform:scale(1.08)}100%{filter:none;transform:none}}
+@keyframes fade{0%{opacity:1}35%{opacity:1}100%{opacity:.13;filter:blur(2px)}}
+.replay{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.45);color:#fff;border:0;border-radius:20px;padding:4px 10px;cursor:pointer}
+.story{text-align:left;width:100%}
+.story h4{margin:8px 0 2px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.story p{margin:0}.story summary{cursor:pointer;color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.05em;list-style:none}.story summary::-webkit-details-marker{display:none}.story summary::before{content:"▸ "}.story[open] summary::before{content:"▾ "}
+.noimg{display:flex;align-items:center;justify-content:center;height:100%;color:var(--mute)}
+.actions{display:flex;gap:8px;margin-top:14px;position:sticky;bottom:0;padding:8px 0;background:var(--bg)}
+.actions button{flex:1;padding:12px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.actions button small{display:block;color:var(--mute);font-size:12px}
+.actions .show{background:var(--accent);color:#fff;border-color:var(--accent);padding:16px}
+.actions .b1{border-color:var(--t1)}.actions .b2{border-color:#d98a00}.actions .b3{border-color:var(--t2)}.actions .b4{border-color:var(--t3)}
+.tools{display:flex;gap:8px;justify-content:center;margin-top:8px;font-size:13px}
+.tools button{background:none;border:0;color:var(--mute);cursor:pointer;text-decoration:underline;font:inherit}
+.empty{padding:50px 10px;text-align:center;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.units label{display:inline-flex;gap:4px;margin:2px 8px 2px 0;align-items:center}
+textarea,input[type=text]{width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px}
+.wordrow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;gap:10px}
+.wordrow img{width:90px;height:90px;object-fit:cover;border-radius:8px;flex:none;background:var(--line)}
+.wordrow .hz{font-size:26px;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
+.sylp.t1,small.t1,mark.t1{color:var(--t1)}.sylp.t2,small.t2,mark.t2{color:var(--t2)}.sylp.t3,small.t3,mark.t3{color:var(--t3)}.sylp.t4,small.t4,mark.t4{color:var(--t4)}.sylp.t5,small.t5,mark.t5{color:var(--t5)}
+.syl{display:flex;gap:10px;align-items:center;text-align:left;margin:6px 0}
+.sylp{font-size:24px;font-weight:600;min-width:64px}
+mark.kl{background:none;font-weight:700;text-decoration:underline}
+button.mini{margin-left:auto;background:none;border:0;color:var(--mute);cursor:pointer}
+main.wide{max-width:1500px}
+.learn{display:block}
+@media (min-width:1000px){main.wide .learn{display:grid;grid-template-columns:minmax(0,560px) minmax(520px,1fr);gap:22px;align-items:start}
+ main.wide .treepanel{position:sticky;top:12px}}
+.treepanel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:14px;overflow-x:auto}
+@media (min-width:1000px){.treepanel{margin-top:0}}
+.treepanel h4{margin:0;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.treepanel .hint{margin:2px 0 10px;color:var(--mute);font-size:13px}
+.tree{display:flex;justify-content:center;min-width:max-content}
+.tn{display:flex;flex-direction:column;align-items:center;position:relative}
+.tk{display:flex;justify-content:center;padding-top:22px;position:relative}
+.tk::before{content:"";position:absolute;top:0;left:50%;height:11px;border-left:2px solid var(--line)}
+.tk>.tn{padding:11px 12px 0}
+.tk>.tn::before,.tk>.tn::after{content:"";position:absolute;top:0;height:11px;width:50%;border-top:2px solid var(--line)}
+.tk>.tn::before{left:0}.tk>.tn::after{right:0;border-left:2px solid var(--line)}
+.tk>.tn:first-child::before,.tk>.tn:last-child::after{border-top:0}
+.tk>.tn:first-child::after{border-radius:8px 0 0 0}.tk>.tn:last-child::before{border-right:2px solid var(--line);border-radius:0 8px 0 0}
+.tk>.tn:only-child::before{display:none}.tk>.tn:only-child::after{border-radius:0;border-top:0}
+.tnode{position:relative;min-width:92px;max-width:170px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;transition:transform .15s,border-color .2s}
+.tnode.root{cursor:default;border-color:var(--accent)}
+.tnode .g{font-size:42px;line-height:1.1;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
+.tnode .pm{font-size:14px;color:var(--mute)}.tnode .mm{font-size:15px;font-weight:600}.tnode .mm.hint{color:var(--mute);font-weight:400;font-size:11px}
+.tnode .cnt{font-size:10px;color:var(--mute);margin-top:2px}
+.tnode.open:not(.shown){animation:pulse 2.4s ease-in-out infinite}
+.tnode.open:hover,.tnode.shown:hover{transform:translateY(-2px)}
+.tnode.shown{border-color:var(--t3)}
+.tnode.ready{border-color:#d98a00;box-shadow:0 0 0 3px rgba(217,138,0,.18)}
+.tnode.collected{border-color:var(--t2);background:rgba(42,157,63,.08)}
+.tnode .ck{position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:var(--t2);color:#fff;font-style:normal;font-size:13px;line-height:22px;font-weight:700}
+.tnode .collect{margin-top:4px;background:#d98a00;color:#fff;border:0;border-radius:14px;padding:3px 9px;font:inherit;font-size:12px;cursor:pointer;animation:wob 1.2s ease-in-out infinite}
+.tree.enter .tn>.tnode{opacity:0;animation:pop .5s ease forwards;animation-delay:var(--d)}
+.tree.enter .tk{animation:grow .5s ease backwards;animation-delay:calc(var(--d,0s))}
+
+.btn.primary{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+.btn:disabled{opacity:.4;cursor:default}
+.listen{align-items:stretch;text-align:center;gap:14px}
+.bigplay{font-size:44px;width:96px;height:96px;border-radius:50%;border:2px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer;align-self:center}
+.bigplay:active{transform:scale(.95)}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.opt{font-size:34px;padding:18px 6px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-family:inherit}
+.opt:hover{border-color:var(--accent)}
+.opt.good{border-color:#2a9d3f;background:rgba(42,157,63,.18)}.opt.bad{border-color:#d33;background:rgba(221,51,51,.15)}
+.slots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:62px}
+.slots{min-height:72px;border-bottom:2px solid var(--line);align-items:center;padding:4px 0}
+.slots:empty::before{content:'Hierher ziehen oder antippen';color:var(--mute);font-size:14px}
+.rec-play{font-size:46px;width:96px;height:96px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink)}
+.rec-in{width:100%;max-width:420px;font-size:20px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.rec-res{width:100%;max-width:420px;display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.rec-res button{display:flex;gap:12px;align-items:baseline;text-align:left;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:15px}
+.rec-res button.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.rec-res button b{font-size:22px;font-weight:600}.rec-res small{color:var(--mute)}
+.seg{display:flex;gap:0}.seg button{border:1px solid var(--line);background:none;color:var(--ink);padding:6px 14px;cursor:pointer;font:inherit}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0;border-left:0}.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.rec-fb{font-size:18px;margin:6px 0}.rec-fb.ok{color:#2a9d3f}.rec-fb.bad{color:#d33}
+.chip.ok{border:2px solid #2a9d3f;background:rgba(42,157,63,.14)}.chip.bad{border:2px solid #d33;background:rgba(221,51,51,.12)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:56px;padding:8px;border-radius:12px;background:rgba(127,127,127,.08)}
+.chip{font-size:26px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:grab;user-select:none;touch-action:none}
+.chip.lifted{opacity:.3}
+.chip.ghost{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 8px 22px rgba(0,0,0,.4);opacity:.95}
+.lres{padding:10px;border-radius:12px;background:rgba(127,127,127,.1)}
+.tnode{position:relative}
+.tnode .alt{display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);z-index:20;width:max-content;max-width:220px;margin-top:4px;padding:6px 9px;border-radius:8px;background:var(--card);color:var(--ink);border:1px solid var(--t3,#2b6fd6);font-size:12px;line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}
+.tnode:hover .alt{display:block}
+.tnode .more{color:var(--t3,#2b6fd6);font-size:11px}
+.tnode.seenflash{animation:flashb .8s ease}
+.tnode.readyflash{animation:flashb .8s ease}
+.tnode.burst{animation:burst 1s ease}
+.tnode.bump{animation:bump .35s ease}
+@keyframes pulse{0%,100%{border-color:var(--line)}50%{border-color:var(--t3)}}
+@keyframes pop{0%{opacity:0;transform:scale(.4) translateY(-14px)}70%{transform:scale(1.08)}100%{opacity:1;transform:none}}
+@keyframes grow{0%{opacity:0}100%{opacity:1}}
+@keyframes flashb{0%{transform:scale(1)}30%{transform:scale(1.18);box-shadow:0 0 0 8px rgba(142,68,214,.45)}100%{transform:scale(1)}}
+@keyframes burst{0%{transform:scale(1)}25%{transform:scale(1.3) rotate(-4deg);box-shadow:0 0 0 14px rgba(42,157,63,.4)}60%{transform:scale(1.1) rotate(3deg);box-shadow:0 0 0 22px rgba(42,157,63,0)}100%{transform:none}}
+@keyframes bump{50%{transform:scale(1.1)}}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.coll{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.ct{position:relative;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.ct.collected{border-color:var(--t2)}.ct.ready{border-color:#d98a00}.ct.open{opacity:.65}
+.ct .g{font-size:34px;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}.ct small{display:block;color:var(--mute);font-size:11px}
+.tnode.auto{border-color:#e08a00;background:rgba(224,138,0,.10);animation:glowo 2.2s ease-in-out infinite}
+.tnode.mine{border-color:var(--t3);background:rgba(43,111,214,.10);animation:glowb 2.2s ease-in-out infinite}
+@keyframes glowo{0%,100%{box-shadow:0 0 0 2px rgba(224,138,0,.25)}50%{box-shadow:0 0 14px 3px rgba(224,138,0,.55)}}
+@keyframes glowb{0%,100%{box-shadow:0 0 0 2px rgba(43,111,214,.25)}50%{box-shadow:0 0 14px 3px rgba(43,111,214,.55)}}
+.revealall{display:block;margin:14px auto 0;background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+.hint.lock{text-align:center;margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🀄 Chinesisch</h1>
+  <button id="nav-learn" class="on">Lernen</button>
+  <button id="nav-listen">Hören</button>
+  <button id="nav-rec">Erkennen</button>
+  <button id="nav-coll">Sammlung</button>
+  <button id="nav-stats">Statistik</button>
+  <button id="nav-cfg" title="Einstellungen" style="margin-left:auto">⚙ Einstellungen</button>
+</header>
+<main id="main"></main>
+
+<script src="localapi.js"></script>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => (s ?? '').toString().replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+let settings = store.get('settings', { units: [1, 2, 3, 4, 5], newPerDay: 10 });
+let cur = null, revealed = false, view = 'learn';
+let CTX = {};                                         // Beispielsatz pro Wort (data/ctx.json)
+const ctxReady = fetch('./data/ctx.json').then(r => r.ok ? r.json() : {}).then(d => { CTX = d; }).catch(() => {});
+const ctxOn = () => store.get('ctxon', true);
+const ctxFor = (w, card) => ctxOn() && ['hanzi', 'pinyin'].includes(card.type) ? CTX[w.hanzi] || null : null;
+const ctxHtml = (c, sm) => `<div class="ctx${sm ? ' sm' : ''}">${c.t.map((t, i) => `<span class="${i === c.g ? 'ctx-t' : 'ctx-o'}">${esc(t)}</span>`).join('')}</div>`;
+const ctxBlock = c => `<div class="ctxbox">${ctxHtml(c, true)}<div class="pin">${colorPinyin(c.p)} <button class="btn" id="saysent" title="Ganzen Satz anhören">🔊 Satz</button></div><div class="meaning">${esc(c.de)}</div></div>`;
+let autoSound = store.get('autosound', true);
+const soundLabel = () => {};
+function reveal() {              // Antwort aufdecken, danach automatisch vorlesen (abschaltbar)
+  revealed = true; renderCard();
+  const { card, word: w } = cur;
+  if (autoSound && !isHear(card)) play(card.type === 'satz' ? card.id : 'w' + w.id, w.hanzi);
+}
+
+const TONES = { 1: 'āēīōūǖ', 2: 'áéíóúǘ', 3: 'ǎěǐǒǔǚ', 4: 'àèìòùǜ' };
+function colorPinyin(p) {
+  return esc(p).replace(/[a-züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+/gi, syl => {
+    let t = 5;
+    for (const k in TONES) if ([...TONES[k]].some(m => syl.includes(m))) t = k;
+    return `<span class="t${t}">${syl}</span>`;
+  });
+}
+const TONE_TXT = { 1: '1. Ton · hoch, gleichbleibend ➡', 2: '2. Ton · steigend ↗', 3: '3. Ton · runter und hoch ↘↗', 4: '4. Ton · kurz fallend ↘', 5: 'neutral · kurz, leicht' };
+function silbenHtml(w) {
+  const sil = w.silben || [];
+  if (!sil.length || !sil.some(x => x.wort))
+    return `<p><b>${esc(w.klangwort)}</b></p><p>${esc(w.pinyin_hint)}</p>`;
+  return sil.map(x => {
+    const wort = esc(x.wort), teil = esc(x.teil);
+    const hl = x.teil && wort.toLowerCase().includes(teil.toLowerCase())
+      ? wort.replace(new RegExp('(' + teil.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'i'), '<mark class="kl t' + x.tone + '">$1</mark>') : wort;
+    return `<div class="syl"><span class="sylp t${x.tone}">${esc(x.p)}</span>
+      <span>klingt wie <b>${teil || '?'}</b> in ${hl || '?'}<br><small class="t${x.tone}">${TONE_TXT[x.tone]}</small></span>
+      <button class="mini" data-base="${esc(x.base)}" data-wort="${wort}" data-teil="${teil}" title="Klangwort ändern">✎</button></div>`;
+  }).join('');
+}
+let seenNow = new Set(), treeRevealed = false;
+function resetTree() { seenNow = new Set(); treeRevealed = false; }
+function findNodes(n, z, out = []) { if (n.z === z && !n.root) out.push(n); (n.k || []).forEach(k => findNodes(k, z, out)); return out; }
+function treeHtml(n, depth = 0, idx = 0, root = true, path = 'r') {
+  const d = (depth * 0.6 + idx * 0.15).toFixed(2);
+  let node;
+  if (root) node = `<div class="tnode root" style="--d:${d}s"><span class="g">${esc(n.z)}</span></div>`;
+  else {
+    const col = n.state === 'collected', mine = seenNow.has(path), shown = col || mine || treeRevealed;
+    const cls = col ? '' : mine ? (treeRevealed ? 'mine' : '') : treeRevealed ? 'auto' : '';
+    node = `<div class="tnode ${n.state} ${shown ? 'shown' : ''} ${cls}" data-z="${esc(n.z)}" data-id="${path}" style="--d:${d}s">
+      ${col ? '<i class="ck">✓</i>' : ''}<span class="g">${esc(n.z)}</span>
+      ${shown ? `<span class="pm">${esc(n.p)}</span><span class="mm">${esc(n.m || '?')}${n.alt ? ' <b class="more">+</b>' : ''}</span>${n.alt ? `<span class="alt">auch: ${esc(n.alt)}</span>` : ''}` : '<span class="mm hint">erkannt?</span>'}
+      ${n.state === 'ready' && !treeRevealed ? '<button class="collect">✨ sammeln</button>' : ''}
+      <span class="cnt">${Math.min(n.seen, 5)}/5${shown ? ` · ${Math.min(n.words, 3)}/3 Wörter` : ''}</span></div>`;
+  }
+  const kids = (n.k || []).map((k, i) => treeHtml(k, depth + 1, i, false, path + '.' + i)).join('');
+  return `<div class="tn">${node}${kids ? `<div class="tk">${kids}</div>` : ''}</div>`;
+}
+function renderTree(enter, flash) {
+  const el = $('#treepanel'); if (!el || !cur) return;
+  const t = cur.word.tree; t.root = true;
+  el.innerHTML = `<h4>Zerlegung</h4>${treeRevealed ? '' : '<p class="hint">Klick jedes Teil an, das du erkennst. Nochmal klicken nimmt es zurück.</p>'}
+    <div class="tree ${enter ? 'enter' : ''}">${treeHtml(t)}</div>
+    ${treeRevealed ? '<p class="hint lock">🔒 Aufgedeckt – blau: von dir erkannt, orange: jetzt lernen. Hier zählt nichts mehr.</p>' : '<button class="btn revealall" id="revealall">Alle aufdecken</button>'}`;
+  const ra = $('#revealall'); if (ra) ra.onclick = () => { treeRevealed = true; renderTree(false); };
+  if (flash) el.querySelectorAll(`.tnode[data-id="${flash.id}"]`).forEach(x => x.classList.add(flash.kind));
+  el.onclick = async e => {
+    const nd = e.target.closest('.tnode[data-z]'); if (!nd) return;
+    if (treeRevealed) { nd.classList.remove('bump'); void nd.offsetWidth; nd.classList.add('bump'); return; }
+    const z = nd.dataset.z, id = nd.dataset.id, ns = findNodes(t, z);
+    try {
+      if (e.target.closest('.collect')) {
+        const r = await api('/api/parts/collect', { body: { part: z } });
+        ns.forEach(n => Object.assign(n, { seen: r.seen, words: r.words, state: r.state })); seenNow.add(id);
+        renderTree(false, { id, kind: 'burst' }); return;
+      }
+      if (ns[0].state === 'collected') { seenNow.add(id); renderTree(false, { id, kind: 'bump' }); return; }
+      if (seenNow.has(id)) {   // nochmal klicken = Markierung zurücknehmen
+        const r = await api('/api/parts/unsee', { body: { part: z } });
+        seenNow.delete(id); ns.forEach(n => Object.assign(n, { seen: r.seen, words: r.words, state: r.state }));
+        renderTree(false); return;
+      }
+      const r = await api('/api/parts/see', { body: { part: z } });
+      seenNow.add(id); ns.forEach(n => Object.assign(n, { seen: r.seen, words: r.words, state: r.state }));
+      renderTree(false, { id, kind: r.state === 'ready' ? 'readyflash' : 'seenflash' });
+    } catch (err) { console.error(err); }
+  };
+}
+let curAudio = null, playTok = 0;
+function stopAudio() { playTok++; try { speechSynthesis.cancel(); } catch {} if (curAudio) { try { curAudio.pause(); } catch {} curAudio = null; } }
+async function play(file, text) {
+  stopAudio(); const tok = playTok;
+  try { const a = new Audio(window.LOCAL ? (await cnMedia('/audio/' + file + '.mp3')) : '/audio/' + file + '.mp3'); if (tok !== playTok) return; curAudio = a; a.onerror = () => { if (tok === playTok) speak(text); }; a.play().catch(() => { if (tok === playTok) speak(text); }); }
+  catch { if (tok === playTok) speak(text); }
+}
+function speak(text) {
+  try { const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; u.rate = .8; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch {}
+}
+const midnight = () => { const d = new Date(Date.now() - 3 * 3600e3); d.setHours(3, 0, 0, 0); return d.getTime() / 1000; };  // Tageswechsel 3:00 Uhr
+async function api(path, opts) {
+  if (window.LOCAL) return window.localApi(path, opts);
+  const r = await fetch(path, opts && { method: opts.method || 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(opts.body) });
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+/* ---------- Lernen ---------- */
+let lastUndo = null;
+const undoBtn = () => lastUndo ? '<button class="btn" id="undo">↩ Rückgängig</button> ' : '';
+document.addEventListener('click', async e => {
+  if (!e.target.closest('#undo') || !lastUndo) return;
+  const u = lastUndo; lastUndo = null;
+  try { await api('/api/undo', { body: u }); } catch (err) { console.error(err); }
+  learn(u.id);
+});
+async function learn(force) {
+  stopAudio(); await ctxReady; $('#main').classList.remove('wide'); resetTree();
+  view = 'learn';
+  const ah = aheadState(), q = new URLSearchParams({ units: settings.units.join(','), new: settings.newPerDay, since: ah ? ah.start : midnight() });
+  if (ah && ah.active) { q.set('until', ah.boundary + 86400); q.set('ahead_since', ah.start); }   // alles, was morgen fällig wird
+  if (force) q.set('force', force);
+  if (cur && cur.word && cur.word.id && ['hanzi', 'pinyin', 'hoeren'].includes(cur.card.type)) q.set('avoid', cur.word.id);   // dasselbe Wort nicht direkt nochmal
+  const d = await api('/api/next?' + q);
+  cur = d.card ? d : null; revealed = false;
+  const counts = `<div class="counts"><span>Fällig: <b>${d.counts.due}</b></span><span>Neu: <b>${d.counts.new}</b></span><span>Folge: <b>${d.counts.follow || 0}</b></span><span>Wartet: <b>${d.counts.waiting}</b></span>
+    <span style="margin-left:auto">${undoBtn()}</span></div>`;
+  if (!cur) {
+    const w = d.wait;
+    $('#main').innerHTML = counts + `<div class="empty"><h2>Fertig für jetzt 🎉</h2>
+      ${knownLine(d.known)}
+      <p>${w ? `Nächste Karte in ${w < 3600 ? Math.ceil(w / 60) + ' min' : w < 86400 ? Math.round(w / 3600) + ' h' : Math.round(w / 86400) + ' Tagen'}.` : 'Keine Karten fällig.'}</p>
+      <p>Wähle mehr Units oder erhöhe die neuen Wörter pro Tag unter ⚙ Einstellungen. Neue Karten erscheinen erst, wenn ihre Texte generiert sind.</p></div>`;
+    return;
+  }
+  if (isHear(cur.card)) await ensurePractice();
+  renderCard();
+}
+/* Zähler und leere Ansicht regelmäßig aktualisieren (nach Sync, beim Zurückkehren, jede Minute) – die aktuelle Karte bleibt unangetastet */
+let refreshing = false;
+async function refreshLearn() {
+  if (view !== 'learn' || refreshing) return; refreshing = true;
+  try {
+    const ah = aheadState(), q = new URLSearchParams({ units: settings.units.join(','), new: settings.newPerDay, since: ah ? ah.start : midnight() });
+    if (ah && ah.active) { q.set('until', ah.boundary + 86400); q.set('ahead_since', ah.start); }
+    const d = await api('/api/next?' + q);
+    if (view !== 'learn') return;
+    if (!cur) { if (d.card) learn(); return; }       // „Fertig“-Ansicht: gibt es inzwischen Neues?
+    cur.counts = d.counts; const el = $('#main .counts'); if (el) el.outerHTML = countsHtml();
+  } catch (e) { console.warn(e); } finally { refreshing = false; }
+}
+window.addEventListener('cn-synced', refreshLearn);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (window.cnSync && window.LOCAL) window.cnSync(); refreshLearn(); } });
+setInterval(refreshLearn, 60000);
+const countsHtml = () => `<div class="counts"><span>Fällig: <b>${cur.counts.due}</b></span><span>Neu: <b>${cur.counts.new}</b></span><span>Folge: <b>${cur.counts.follow || 0}</b></span><span>Wartet: <b>${cur.counts.waiting}</b></span><span style="margin-left:auto">${undoBtn()}</span></div>`;
+const knownLine = k => !k ? '' : `<p style="font-size:20px;margin:8px 0">Du kannst inzwischen <b>${k.words}</b> ${k.words === 1 ? 'Wort' : 'Wörter'} :)</p>${k.seen > k.words ? `<p style="color:var(--mute);font-size:14px;margin:0 0 8px">${k.seen - k.words} weitere hast du schon gesehen und übst sie noch.</p>` : ''}`;
+/* Vorarbeiten für morgen: frischer Tagesvorrat + Karten bis zum nächsten 3-Uhr-Wechsel. Am Folgetag zählen die dabei gelernten Wörter noch zum Tageslimit. */
+function aheadState() {
+  const a = store.get('ahead', null); if (!a) return null;
+  if (a.boundary < midnight()) { store.set('ahead', null); return null; }
+  return { ...a, active: Date.now() / 1000 < a.boundary };
+}
+function startAhead() { store.set('ahead', { start: Date.now() / 1000, boundary: midnight() + 86400 }); learn(); }
+const isHear = c => c.type === 'hoeren' || c.type === 'shoeren';
+
+function scene(w, play) {
+  const long = w.hanzi.length > 2 ? ' long' : '';
+  return `<div class="scene ${play ? 'play' : ''}" id="scene">${w.image ? `<img src="${esc(w.image)}" alt="">` : `<div class="noimg">Bild wird noch generiert …</div>`}
+    <div class="over${long}">${esc(w.hanzi)}</div><button class="replay" id="replay">↻</button></div>`;
+}
+
+function renderCard() {
+  const { card, word: w, buttons } = cur;
+  if (isHear(card)) return cardListen();
+  L.card = null;
+  const isNew = card.state === 'new', cx = ctxFor(w, card), cxAny = ['hanzi', 'pinyin'].includes(card.type) && CTX[w.hanzi];
+  const newTag = (isNew ? '<div class="tag">neu</div>' : '') + (cxAny ? `<button class="ctxtog ${cx ? 'on' : ''}" id="ctxtog" title="Wort im Satz zeigen / einzeln">${cx ? 'Satz: an' : 'Satz: aus'}</button>` : '');   // keine Hinweise auf Kartentyp oder Unit (würden die Antwort verraten)
+  const long = w.hanzi.length > 3 ? ' long' : '';
+  let body = '';
+  if (card.type === 'satz') {
+    body = `${newTag}
+      <div class="hanzi long" style="font-size:${w.hanzi.length > 12 ? 30 : w.hanzi.length > 6 ? 38 : 52}px">${esc(w.hanzi)}</div>`;
+    if (!revealed) body += `<div class="tag">Was bedeutet das?</div>`;
+    else body += `<div class="pin">${colorPinyin(w.pinyin)} <button class="btn" id="say">🔊</button></div>
+      <div class="meaning">${esc(w.deutsch || w.english)}${w.deutsch ? `<small>${esc(w.english)}</small>` : ''}</div>`;
+  } else if (card.type === 'hanzi') {
+    body = newTag;
+    if (!revealed) {
+      body += cx ? `${ctxHtml(cx)}<div class="tag">Was bedeutet das markierte Wort?</div>` : `<div class="hanzi${long}">${esc(w.hanzi)}</div><div class="tag">Was bedeutet das?</div>`;
+    } else {
+      body += `<div class="hanzi${long}" style="font-size:56px">${esc(w.hanzi)}</div>
+        <div class="pin">${colorPinyin(w.pinyin)} <button class="btn" id="say">🔊</button></div>
+        <div class="meaning">${esc(w.deutsch || w.meaning)}<small>${esc(w.meaning)}</small></div>
+        ${cx ? ctxBlock(cx) : ''}
+        ${scene(w, true)}
+        <details class="story"><summary>Bestandteile &amp; Merkgeschichte</summary>${w.teile ? `<h4>Bestandteile</h4><p>${esc(w.teile)}</p>` : ''}<h4>Merkgeschichte</h4><p>${esc(w.geschichte) || '<i>wird noch generiert …</i>'}</p></details>`;
+    }
+  } else {
+    body = `${newTag}
+      ${cx ? ctxHtml(cx) : `<div class="hanzi${long}" style="font-size:72px">${esc(w.hanzi)}</div>`}<div class="meaning">${esc(w.deutsch || w.meaning)}</div>`;
+    if (!revealed) body += `<div class="tag">Wie spricht man es aus? (mit Ton)</div>`;
+    else body += `<div class="pin">${colorPinyin(w.pinyin)} <button class="btn" id="say">🔊</button></div>
+      ${cx ? ctxBlock(cx) : ''}
+      <div class="story"><h4>So merkst du dir die Aussprache</h4>${silbenHtml(w)}</div>`;
+  }
+  const act = revealed
+    ? `<div class="actions">${['again', 'hard', 'good', 'easy'].map((g, i) =>
+        `<button class="b${i + 1}" data-g="${g}">${{ again: 'Nochmal', hard: 'Schwer', good: 'Gut', easy: 'Leicht' }[g]}<small>${buttons[g]} · ${i + 1}</small></button>`).join('')}</div>`
+    : `<div class="actions"><button class="show" id="show">Antwort zeigen <small style="color:#fff9">Leertaste</small></button></div>`;
+  const hasTree = card.type === 'hanzi' && revealed && w.tree && w.tree.k;
+  if (!revealed) resetTree();
+  $('#main').classList.toggle('wide', !!hasTree);
+  $('#main').innerHTML = counts() + `<div class="learn"><div class="lcol"><div class="card">${body}</div>${act}
+    </div>
+    ${hasTree ? '<aside class="treepanel" id="treepanel"></aside>' : ''}</div>`;
+  if (hasTree) renderTree(true);
+  function counts() { return countsHtml(); }
+  const sh = $('#show'); if (sh) sh.onclick = reveal;
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => grade(b.dataset.g));
+  const rp = $('#replay'); if (rp) rp.onclick = () => { const s = $('#scene'); s.classList.remove('play'); void s.offsetWidth; s.classList.add('play'); };
+  document.querySelectorAll('button.mini').forEach(b => b.onclick = async () => {
+    const wort = prompt('Deutsches Wort für „' + b.dataset.base + '“:', b.dataset.wort); if (!wort) return;
+    const teil = prompt('Welcher Teil davon klingt wie die Silbe?', b.dataset.teil || wort.slice(0, 3)); if (!teil) return;
+    await api('/api/syllables/' + encodeURIComponent(b.dataset.base), { method: 'PATCH', body: { wort, teil } }); learn();
+  });
+  const ct = $('#ctxtog'); if (ct) ct.onclick = () => { store.set('ctxon', !ctxOn()); renderCard(); };
+  const ss = $('#saysent'); if (ss && cx) ss.onclick = () => play('c' + w.id, cx.h);
+  const sy = $('#say'); if (sy) sy.onclick = () => play(card.type === 'satz' ? card.id : 'w' + w.id, w.hanzi);
+}
+async function grade(g) {
+  const r = await api('/api/answer', { body: { id: cur.card.id, grade: g } });
+  lastUndo = r && r.prev ? { id: cur.card.id, prev: r.prev } : null; learn();
+}
+
+/* ---------- Einstellungen ---------- */
+function settingsView() {
+  $('#main').classList.remove('wide'); setNav('cfg');
+  view = 'settings';
+  $('#main').innerHTML = `<h3>Einstellungen</h3><p>Units zum Lernen:</p><div class="units">${
+    [...Array(5)].map((_, i) => `<label><input type="checkbox" value="${i + 1}" ${settings.units.includes(i + 1) ? 'checked' : ''}>${i + 1}</label>`).join('')}</div>
+    <p>Neue Wörter pro Tag: <input type="number" id="npd" min="0" max="200" value="${settings.newPerDay}" style="width:70px"></p>
+    <p><label><input type="checkbox" id="asnd" ${autoSound ? 'checked' : ''}> Ton beim Aufdecken automatisch abspielen</label></p>
+    <button class="btn" id="save">Speichern</button>
+    <hr style="margin:22px 0;border:0;border-top:1px solid var(--line)">
+    <h4>Vorarbeiten für morgen</h4>
+    <p style="color:var(--mute);font-size:14px">Holt alle Karten, die bis Ende morgen fällig werden, plus einen frischen Vorrat an neuen Wörtern. Was du jetzt lernst, zählt morgen zu deinem Tageslimit. Läuft bis zum nächsten 3-Uhr-Wechsel.</p>
+    ${(aheadState() || {}).active ? '<p><b>Vorarbeiten ist gerade an.</b></p>' : '<button class="btn primary" id="ahead">⏩ Jetzt vorarbeiten</button>'}
+`;
+  $('#asnd').onchange = e => { autoSound = e.target.checked; store.set('autosound', autoSound); if (!autoSound) stopAudio(); };
+  const ab = $('#ahead'); if (ab) ab.onclick = () => { setNav('learn'); startAhead(); };
+  $('#save').onclick = () => {
+    settings.units = [...document.querySelectorAll('.units input:checked')].map(i => +i.value);
+    if (!settings.units.length) settings.units = [1];
+    settings.newPerDay = Math.max(0, +$('#npd').value || 0); store.set('settings', settings); setNav('learn'); learn();
+  };
+}
+
+/* ---------- Wörter ---------- */
+async function wordsView(unit = settings.units[0], focus) {
+  view = 'words'; setNav('cfg'); $('#main').classList.remove('wide');
+  const ws = await api('/api/words?unit=' + unit);
+  $('#main').innerHTML = `<p>Unit: <select id="usel">${[...Array(5)].map((_, i) => `<option ${i + 1 == unit ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></p>` +
+    ws.map(w => `<div class="wordrow" id="w${w.id}">
+      ${w.image ? `<img src="${esc(w.image)}">` : '<img>'}
+      <div style="flex:1;min-width:0"><div><span class="hz">${esc(w.hanzi)}</span> <span class="pin" style="font-size:16px">${colorPinyin(w.pinyin)}</span> – ${esc(w.deutsch || w.meaning)}</div>
+        <small style="color:var(--mute)">${esc(w.teile)}</small>
+        <label style="font-size:12px;color:var(--mute)">Geschichte</label><textarea rows="3" data-f="geschichte">${esc(w.geschichte)}</textarea>
+        <label style="font-size:12px;color:var(--mute)">Klangwort</label><input type="text" data-f="klangwort" value="${esc(w.klangwort)}">
+        <label style="font-size:12px;color:var(--mute)">Pinyin-Eselsbrücke</label><textarea rows="2" data-f="pinyin_hint">${esc(w.pinyin_hint)}</textarea>
+        <div class="tools" style="justify-content:flex-start"><span>${w.text_status}/${w.image_status}${w.error ? ' ⚠ ' + esc(w.error) : ''}</span>
+          <button data-r="text">neu generieren</button><button data-r="image">nur Bild</button></div></div></div>`).join('');
+  $('#usel').onchange = e => wordsView(+e.target.value);
+  document.querySelectorAll('.wordrow').forEach(row => {
+    const id = row.id.slice(1);
+    row.querySelectorAll('[data-f]').forEach(el => el.onchange = () => api(`/api/words/${id}`, { method: 'PATCH', body: { [el.dataset.f]: el.value } }));
+    row.querySelectorAll('[data-r]').forEach(b => b.onclick = async () => { await api(`/api/words/${id}/regen`, { body: { what: b.dataset.r } }); b.textContent = '✓ in Warteschlange'; });
+  });
+  if (focus) document.getElementById('w' + focus)?.scrollIntoView();
+}
+
+/* ---------- Statistik ---------- */
+async function statsView() {
+  $('#main').classList.remove('wide');
+  view = 'stats'; const s = await api('/api/stats');
+  const tot = s.units.reduce((a, u) => a + u.words, 0), tx = s.units.reduce((a, u) => a + (u.text || 0), 0), im = s.units.reduce((a, u) => a + (u.images || 0), 0);
+  $('#main').innerHTML = `<h3>Statistik</h3>
+    <p>Karten: neu ${s.cards.new || 0} · lernend ${s.cards.learning || 0} · Review ${s.cards.review || 0} · gefestigt (≥21 d) ${s.mature}</p>
+    <p>Generierung: Texte ${tx}/${tot} · Bilder ${im}/${tot}${s.errors ? ` · <b>${s.errors} Fehler</b>` : ''}</p>
+    <div class="bar"><i style="width:${im / tot * 100}%"></i></div>
+    <table><tr><th>Unit</th><th>Wörter</th><th>Texte</th><th>Bilder</th></tr>${s.units.map(u => `<tr><td>${u.unit}</td><td>${u.words}</td><td>${u.text || 0}</td><td>${u.images || 0}</td></tr>`).join('')}</table>`;
+}
+
+function setNav(n) { for (const k of ['learn', 'listen', 'rec', 'coll', 'stats', 'cfg']) $('#nav-' + k).classList.toggle('on', k === n); }
+$('#nav-learn').onclick = () => { setNav('learn'); learn(); };
+$('#nav-cfg').onclick = settingsView;
+async function collView() {
+  view = 'coll'; setNav('coll'); $('#main').classList.remove('wide');
+  const ps = await api('/api/parts');
+  const got = ps.filter(p => p.state === 'collected').length;
+  $('#main').innerHTML = `<p><b>${got}</b> von ${ps.length} Teilen gesammelt. Ein Teil wird sammelbar, wenn du es 5× erkannt hast und es in mindestens 3 Wörtern steckt.</p><div class="coll">` +
+    ps.map(p => `<div class="ct ${p.state}">${p.state === 'collected' ? '<i class="ck" style="position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;background:var(--t2);color:#fff;font-style:normal;font-size:12px;line-height:20px">✓</i>' : ''}
+      <div class="g">${esc(p.part)}</div><div style="font-size:13px;font-weight:600">${p.state === 'open' ? '?' : esc(p.meaning)}</div>
+      <small>${p.state === 'collected' ? esc(p.pinyin) : `${Math.min(p.seen, 5)}/5 gesehen · ${Math.min(p.words, 3)}/3 Wörter`}</small>
+      ${p.state === 'ready' ? '<small style="color:#d98a00">bereit – beim nächsten Auftauchen sammeln</small>' : ''}</div>`).join('') + '</div>';
+}
+
+/* ---------- Hören (Übung) ---------- */
+const L = { data: null, last: '', ok: 0, n: 0, ex: null };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pyBase = p => (p || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]/gi, '').toLowerCase();
+const NO_HEAR = ['呢', '吗', '的', '了', '吧'];   // Partikel werden als Kurzphrase vorgelesen -> keine Hör-Aufgabe
+async function ensurePractice(force) {
+  const key = settings.units.join(',');
+  if (force || !L.data || L.key !== key || Date.now() - (L.t || 0) > 300000) {
+    L.data = await api('/api/practice?' + new URLSearchParams({ units: key })); L.key = key; L.t = Date.now();
+  }
+}
+async function listenView() {
+  view = 'listen'; setNav('listen'); $('#main').classList.remove('wide'); L.card = null;
+  await ensurePractice(true);
+  L.ok = L.n = 0; listenNext();
+}
+function makeEx(useS, it, hard) {
+  const D = L.data;
+  if (!useS) {
+    const sc = x => (x.hanzi.length === it.hanzi.length ? 2 : 0) + [...x.hanzi].filter(c => it.hanzi.includes(c)).length * 2
+      + (pyBase(x.pinyin) === pyBase(it.pinyin) ? 4 : 0) + (x.known ? 1 : 0) + Math.random() * 2;
+    const dec = D.words.filter(x => x.id !== it.id && x.hanzi !== it.hanzi).sort((a, b) => sc(b) - sc(a)).slice(0, 3);
+    L.ex = { kind: 'w', it, opts: shuffle([it, ...dec]), done: false, audio: 'w' + it.id };
+  } else {
+    let tok = it.tokens.map(t => t.replace(/[，。！？、…,.!?]/g, '')).filter(Boolean);   // Satzzeichen weglassen, sie verraten die Position
+    let dec;
+    if (hard) {                                   // schwer: jedes Zeichen einzeln, mehr Köder
+      const vocab = new Set(D.words.map(x => x.hanzi));
+      tok = tok.flatMap(t => vocab.has(t) || Array.from(t).length < 2 ? Array.from(t) : [t]);   // Namen (nicht im Wortschatz) bleiben ein Teil
+      const used = new Set(tok), seen = new Set(), pool = [];
+      for (const w of shuffle(D.words.filter(x => x.known)).concat(shuffle(D.words.filter(x => !x.known))))
+        for (const ch of Array.from(w.hanzi)) if (!used.has(ch) && !seen.has(ch) && /[一-鿿]/.test(ch)) { seen.add(ch); pool.push({ hanzi: ch }); }
+      dec = pool.slice(0, Math.max(6, tok.length));
+    } else {
+      const used = new Set(tok), cand = D.words.filter(x => !used.has(x.hanzi) && x.hanzi.length <= 3);
+      dec = shuffle(cand.filter(x => x.known)).concat(shuffle(cand.filter(x => !x.known))).slice(0, it.tokens.length > 4 ? 3 : 2);
+    }
+    const chips = [...tok.map((t, i) => ({ id: 't' + i, t })), ...dec.map((x, i) => ({ id: 'd' + i, t: x.hanzi, decoy: true }))];
+    L.ex = { kind: 's', it, chips: shuffle(chips), slots: [], tok, hard, done: false, audio: 's' + it.id };
+  }
+}
+function cardListen() {            // Hör-Karte im normalen Lernstapel
+  const { card, word } = cur, sent = card.type === 'shoeren', D = L.data;
+  const it = sent ? D.sentences.find(x => x.id === word.id) : D.words.find(x => x.id === word.id);
+  L.card = cur;
+  if (!it || (sent && it.tokens.length < 2)) {
+    $('#main').innerHTML = countsHtml() + `<div class="card"><p>Diese Hör-Übung ist gerade nicht möglich.</p></div><div class="actions"><button class="show" id="skip">Überspringen</button></div>`;
+    $('#skip').onclick = () => grade('good'); return;
+  }
+  makeEx(sent, it, sent && card.state === 'review' && card.interval >= 4); renderListen(true);
+}
+function listenNext() {
+  const D = L.data, kw = D.words.filter(w => w.known && !NO_HEAR.includes(w.hanzi)), ks = D.sentences.filter(x => x.known && x.tokens.length >= 2);
+  if (!kw.length && !ks.length) { $('#main').innerHTML = '<div class="empty"><h2>Noch nichts zum Üben</h2><p>Lerne zuerst ein paar Wörter, dann kannst du hier hören und raten.</p></div>'; return; }
+  const useS = ks.length && (!kw.length || Math.random() < .45), pool = useS ? ks : kw;
+  let it; for (let i = 0; i < 6; i++) { it = pool[Math.random() * pool.length | 0]; if ((useS ? 's' : 'w') + it.id !== L.last) break; }
+  L.last = (useS ? 's' : 'w') + it.id;
+  makeEx(useS, it); renderListen(true);
+}
+function renderListen(auto) {
+  const e = L.ex, it = e.it, head = L.card ? countsHtml() : `<div class="counts"><span>Richtig: <b>${L.ok}/${L.n}</b></span></div>`;
+  let body;
+  if (e.kind === 'w') {
+    body = `<p class="hint">Welches Zeichen hörst du?</p><div class="opts">${e.opts.map((o, i) => `<button class="opt ${e.done ? (o.id === it.id ? 'good' : (e.pick === o.id ? 'bad' : '')) : ''}" data-i="${i}" ${e.done ? 'disabled' : ''}>${esc(o.hanzi)}</button>`).join('')}</div>`;
+    if (e.done) body += `<div class="lres"><b style="font-size:22px">${esc(it.hanzi)}</b> · ${esc(it.pinyin)}<br>${esc(it.deutsch || it.meaning)}</div>`;
+  } else {
+    const byId = Object.fromEntries(e.chips.map(c => [c.id, c])), placed = new Set(e.slots);
+    const chip = (c, cls = '') => `<span class="chip ${cls}" data-id="${c.id}">${esc(c.t)}</span>`;
+    body = `<p class="hint">${e.hard ? 'Schwer: Setze die Zeichen einzeln in die richtige Reihenfolge (viele Köder).' : 'Ziehe die Teile in die richtige Reihenfolge (Köder sind dabei).'}</p>
+      <div class="slots">${e.slots.map((id, i) => chip(byId[id], e.done ? (e.res[i] ? 'ok' : 'bad') : '')).join('')}</div>
+      <div class="pool">${e.chips.filter(c => !placed.has(c.id)).map(chip).join('')}</div>
+      ${e.done ? '' : `<button class="btn primary" id="lcheck" ${e.slots.length ? '' : 'disabled'}>Prüfen</button>`}`;
+    if (e.done) body += `<div class="lres"><b style="font-size:22px">${esc(it.hanzi)}</b><br>${esc(it.pinyin)}<br>${esc(it.deutsch || it.english)}</div>`;
+  }
+  const tag = L.card && L.card.card.state === 'new' ? '<div class="tag">neu</div>' : '';
+  let tail = '';
+  if (e.done && L.card) {
+    const bt = L.card.buttons, set = e.correct ? [['hard', 'Schwer', 2], ['good', 'Gut', 3], ['easy', 'Leicht', 4]] : [['again', 'Nochmal', 1]];
+    tail = `<div class="actions">${set.map(([g, n, i]) => `<button class="b${i}" data-g="${g}">${n}<small>${bt[g]}${e.correct ? ' · ' + i : ' · Leertaste'}</small></button>`).join('')}</div>`;
+  } else if (e.done) tail = '<button class="btn primary" id="lnext">Weiter</button>';
+  $('#main').innerHTML = head + `<div class="card listen">${tag}<button class="bigplay" id="lplay" title="Nochmal hören">🔊</button>${body}${L.card ? '' : tail}</div>${L.card ? tail : ''}`;
+  if (L.card) { document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => grade(b.dataset.g)); }
+  $('#lplay').onclick = () => play(e.audio, it.hanzi);
+  if (auto) play(e.audio, it.hanzi);
+  if (e.kind === 'w') document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if (e.done) return; const o = e.opts[+b.dataset.i]; e.done = true; e.pick = o.id; e.correct = o.id === it.id; L.n++; if (e.correct) L.ok++; renderListen();
+  });
+  else { bindChips(); const c = $('#lcheck'); if (c) c.onclick = checkSentence; }
+  const nx = $('#lnext'); if (nx) nx.onclick = listenNext;
+}
+function checkSentence() {
+  const e = L.ex, byId = Object.fromEntries(e.chips.map(c => [c.id, c]));
+  e.res = e.slots.map((id, i) => byId[id].t === e.tok[i]); e.done = true; e.correct = e.res.length === e.tok.length && e.res.every(Boolean); L.n++; if (e.correct) L.ok++; renderListen();
+}
+function placeChip(id, i) {          // Teil an Position i der Zeile setzen (i = null: zurück in den Vorrat)
+  const e = L.ex, from = e.slots.indexOf(id);
+  if (from >= 0) e.slots.splice(from, 1);
+  if (i !== null) { e.slots.splice(Math.max(0, Math.min(i, e.slots.length)), 0, id); }
+  renderListen();
+}
+function bindChips() {
+  document.querySelectorAll('.chip').forEach(el => el.onpointerdown = ev => {
+    if (L.ex.done) return; ev.preventDefault();
+    const id = el.dataset.id, sx = ev.clientX, sy = ev.clientY; let ghost = null, moved = false;
+    const mv = m => {
+      if (!moved && Math.hypot(m.clientX - sx, m.clientY - sy) > 6) { moved = true; ghost = el.cloneNode(true); ghost.classList.add('ghost'); document.body.appendChild(ghost); el.classList.add('lifted'); }
+      if (ghost) { ghost.style.left = m.clientX + 'px'; ghost.style.top = m.clientY + 'px'; }
+    };
+    const up = u => {
+      document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up);
+      if (ghost) ghost.remove();
+      if (!moved) { const at = L.ex.slots.indexOf(id); return placeChip(id, at >= 0 ? null : L.ex.slots.length); }   // Tippen: einsetzen / zurücknehmen
+      const t = document.elementFromPoint(u.clientX, u.clientY), line = t && t.closest('.slots');
+      if (line) {            // Einfügeposition: vor dem ersten Teil, der (in Leserichtung) hinter dem Zeiger liegt
+        const cs = [...line.querySelectorAll('.chip')].filter(c => c.dataset.id !== id);
+        let pos = cs.findIndex(c => { const r = c.getBoundingClientRect(); return u.clientY < r.top || (u.clientY <= r.bottom && u.clientX < r.left + r.width / 2); });
+        placeChip(id, pos < 0 ? cs.length : pos);   // Index in der Zeile ohne das gezogene Teil
+      } else if (t && t.closest('.pool')) placeChip(id, null); else renderListen();
+    };
+    document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up);
+  });
+}
+/* ---------- Erkennen: Ton hören, Wort suchen ---------- */
+const R = { mode: store.get('recmode', 'pick'), tone: store.get('rectone', true), hz: store.get('rechz', true), q: [], cur: null, ok: 0, tries: 0, total: 0, res: [], sel: 0, locked: false };
+const recKey = w => pyBase(w.pinyin);
+function recScore(q, w) {            // Fuzzy-Suche über Hanzi, Pinyin (ohne Töne) und Bedeutung
+  const n = q.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[\s'’\d]/g, '');
+  if (!n) return 0;
+  const fields = [[R.hz ? w.hanzi : '', 1], [(w.deutsch || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s/g, ''), 0.9],
+                  [(w.meaning || '').toLowerCase().replace(/\s/g, ''), 0.8]];
+  let best = 0;
+  for (const [f, k] of fields) {
+    if (!f) continue;
+    let sc = 0;
+    if (f === n) sc = 100; else if (f.startsWith(n)) sc = 85; else if (f.includes(n)) sc = 65;
+    else { let i = 0; for (const ch of f) if (ch === n[i]) i++; if (i === n.length && n.length >= 2) sc = 40;   // Buchstaben in Reihenfolge
+      else if (n.length >= 3 && f.length >= 3) { const d = lev(f.slice(0, n.length + 1), n); if (d <= 1) sc = 30; } }
+    best = Math.max(best, sc * k);
+  }
+  return best;
+}
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+async function recView() {
+  view = 'rec'; setNav('rec'); $('#main').classList.remove('wide'); stopAudio();
+  await ensurePractice(true);
+  R.pool = L.data.words.filter(w => w.known && !NO_HEAR.includes(w.hanzi));
+  R.ok = R.tries = 0; R.q = shuffle(R.pool); R.total = R.q.length;
+  if (R.pool.length < 4) { $('#main').innerHTML = '<div class="empty"><h2>Noch zu wenig Wörter</h2><p>Lerne erst ein paar Wörter, dann kannst du sie hier am Klang erkennen.</p></div>'; return; }
+  recNext();
+}
+const TONE_V = { a: 'āáǎà', e: 'ēéěè', i: 'īíǐì', o: 'ōóǒò', u: 'ūúǔù', 'ü': 'ǖǘǚǜ' };
+function markTone(ch, t) {           // „hao“ + 3 -> „hǎo“ (Standardregel: a > e > ou-o > letzter Vokal)
+  ch = ch.replace(/v/g, 'ü'); if (t < 1 || t > 4) return ch;
+  const m = ch.match(/[aeiouü]+(?![\s\S]*[aeiouü])/); if (!m) return ch;
+  const cl = m[0]; let k = cl.includes('a') ? 'a' : cl.includes('e') ? 'e' : cl.includes('ou') ? 'o' : cl[cl.length - 1];
+  const at = m.index + cl.lastIndexOf(k);
+  return ch.slice(0, at) + TONE_V[k][t - 1] + ch.slice(at + 1);
+}
+function normPinyin(inp, tones) {    // Eingabe (ni3hao3 oder nǐhǎo) -> vergleichbare Form
+  let x = inp.normalize('NFC').toLowerCase().replace(/['’\-]/g, '');
+  if (tones) x = x.replace(/[a-zü]+\d?/g, '$&').split(/(?<=\d)|\s+/).map(c => { const m = c.match(/^([a-zü]*)(\d)$/); return m ? markTone(m[1], +m[2] === 5 ? 0 : +m[2]) : c; }).join('');
+  return tones ? x.replace(/\s+/g, '').normalize('NFC') : pyBase(x.replace(/v/g, 'u'));
+}
+function recNext() {
+  R.cur = R.q.shift() || null; R.locked = false; R.sel = 0; R.res = [];
+  if (!R.cur) {
+    $('#main').innerHTML = `<div class="empty"><h2>Geschafft 🎉</h2><p>${R.total} Wörter am Klang erkannt, ${R.tries} Versuche.</p><button class="btn primary" id="rec-again">Nochmal</button></div>`;
+    $('#rec-again').onclick = recView; return;
+  }
+  const typ = R.mode === 'type';
+  $('#main').innerHTML = `<div class="card" style="min-height:0">
+    <div class="seg"><button id="m-pick" class="${typ ? '' : 'on'}">Wort auswählen</button><button id="m-type" class="${typ ? 'on' : ''}">Pinyin tippen</button></div>
+    <div style="color:var(--mute)">Noch ${R.q.length + 1} Wörter · richtig ${R.ok}/${R.tries}</div>
+    <button class="rec-play" id="rec-snd" title="Nochmal hören (Tab)">🔊</button>
+    <input class="rec-in" id="rec-q" placeholder="${typ ? (R.tone ? 'Pinyin mit Ton, z.B. ni3hao3 oder nǐhǎo' : 'Pinyin ohne Ton, z.B. nihao') : (R.hz ? 'Bedeutung oder Schriftzeichen suchen' : 'Bedeutung suchen')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <div class="rec-res" id="rec-res"></div><div class="rec-fb" id="rec-fb"></div>
+    ${typ ? `<label style="font-size:14px;color:var(--mute)"><input type="checkbox" id="rec-tone" ${R.tone ? 'checked' : ''}> Töne auch prüfen</label>`
+          : `<label style="font-size:14px;color:var(--mute)"><input type="checkbox" id="rec-hz" ${R.hz ? 'checked' : ''}> Schriftzeichen anzeigen und durchsuchen</label>`}</div>`;
+  const inp = $('#rec-q'), snd = () => play('w' + R.cur.id, R.cur.hanzi);
+  $('#m-pick').onclick = () => { R.mode = 'pick'; store.set('recmode', R.mode); recNext_keep(); };
+  $('#m-type').onclick = () => { R.mode = 'type'; store.set('recmode', R.mode); recNext_keep(); };
+  if (typ) $('#rec-tone').onchange = e => { R.tone = e.target.checked; store.set('rectone', R.tone); recNext_keep(); };
+  else $('#rec-hz').onchange = e => { R.hz = e.target.checked; store.set('rechz', R.hz); $('#rec-q').placeholder = R.hz ? 'Bedeutung oder Schriftzeichen suchen' : 'Bedeutung suchen'; $('#rec-q').oninput(); $('#rec-q').focus(); };
+  $('#rec-snd').onclick = () => { snd(); inp.focus(); };
+  inp.oninput = () => { if (typ) return; R.res = inp.value.trim() ? R.pool.map(w => [recScore(inp.value, w), w]).filter(x => x[0] > 0)
+      .sort((a, b) => b[0] - a[0] || a[1].hanzi.length - b[1].hanzi.length).slice(0, 6).map(x => x[1]) : []; R.sel = 0; recRes(); };
+  inp.onkeydown = e => {
+    if (R.locked) { if (e.key === 'Enter') recNext(); return; }
+    if (e.key === 'Tab') { e.preventDefault(); snd(); return; }
+    if (typ) { if (e.key === 'Enter' && inp.value.trim()) recPick(null, inp.value); return; }
+    if (e.key === 'ArrowDown') { R.sel = Math.min(R.sel + 1, R.res.length - 1); recRes(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { R.sel = Math.max(R.sel - 1, 0); recRes(); e.preventDefault(); }
+    else if (e.key === 'Enter' && R.res[R.sel]) recPick(R.res[R.sel]);
+  };
+  inp.focus(); snd();
+}
+function recNext_keep() { R.q.unshift(R.cur); recNext(); }     // Modus gewechselt: dieselbe Karte neu zeichnen
+function recRes() {
+  $('#rec-res').innerHTML = R.res.map((w, i) => `<button data-i="${i}" class="${i === R.sel ? 'sel' : ''}">${R.hz ? `<b>${esc(w.hanzi)}</b>` : ''}<span>${esc(w.deutsch || w.meaning)}</span></button>`).join('');
+  $('#rec-res').querySelectorAll('button').forEach(b => b.onclick = () => recPick(R.res[+b.dataset.i]));
+}
+function recPick(w, typed) {
+  if (R.locked) return; R.locked = true; R.tries++;
+  const c = R.cur;
+  const ok = typed != null ? normPinyin(typed, R.tone) === normPinyin(c.pinyin, R.tone)
+                           : (w.id === c.id || recKey(w) === recKey(c) && w.pinyin === c.pinyin);   // gleiche Aussprache zählt auch
+  const fb = $('#rec-fb'), line = `<b>${esc(c.hanzi)}</b> ${esc(c.pinyin)} · ${esc(c.deutsch || c.meaning)}`;
+  $('#rec-res').innerHTML = ''; $('#rec-q').value = '';
+  if (ok) { R.ok++; fb.className = 'rec-fb ok'; fb.innerHTML = '✓ ' + line; setTimeout(() => { if (view === 'rec' && R.cur === c) recNext(); }, 1100); }
+  else {
+    fb.className = 'rec-fb bad';
+    fb.innerHTML = `✗ ${typed != null ? `Du hast <b>${esc(typed)}</b> geschrieben.` : `Das war nicht <b>${esc(R.hz ? w.hanzi : (w.deutsch || w.meaning))}</b>.`}<br>Richtig: ${line}<br><button class="btn primary" id="rec-go" style="margin-top:8px">Weiter (Enter)</button>`;
+    R.q.splice(R.q.length <= 1 ? R.q.length : 1 + Math.floor(Math.random() * R.q.length), 0, c);      // an zufälliger Stelle wieder einreihen (nicht als Nächstes)
+    $('#rec-go').onclick = recNext; play('w' + c.id, c.hanzi);
+  }
+}
+soundLabel();
+$('#nav-listen').onclick = listenView;
+$('#nav-rec').onclick = recView;
+$('#nav-coll').onclick = collView;
+$('#nav-stats').onclick = () => { setNav('stats'); statsView(); };
+document.addEventListener('keydown', e => {
+  if (view !== 'learn' || !cur || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (isHear(cur.card)) {
+    if (!L.card || !L.ex || !L.ex.done) return;
+    const g2 = { Digit1: 'again', Digit2: 'hard', Digit3: 'good', Digit4: 'easy' }[e.code];
+    if (e.code === 'Space') { e.preventDefault(); grade(L.ex.correct ? 'good' : 'again'); }
+    else if (g2 && (L.ex.correct ? g2 !== 'again' : g2 === 'again')) grade(g2);
+    return;
+  }
+  if (e.code === 'Space') { e.preventDefault(); if (!revealed) reveal(); else grade('good'); }
+  const g = { Digit1: 'again', Digit2: 'hard', Digit3: 'good', Digit4: 'easy' }[e.code];
+  if (g && revealed) grade(g);
+});
+(window.localReady || Promise.resolve()).then(learn);
+</script>
+</body>
+</html>
